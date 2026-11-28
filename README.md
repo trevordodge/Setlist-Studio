@@ -1,6 +1,6 @@
 # Setlist Studio
 
-A stage-friendly setlist app for keeping song order, lyrics, chord charts, BPM, keys, song structure, and playback audio together. Use it as a guest (saved in your browser) or create an account to keep everything in MongoDB and open it on any device.
+A live-performance friendly setlist app for keeping song order, lyrics, chord charts, BPM, keys, song structure, and playback audio together. It is best used for organizing a setlist between band members, allowing seamless transitions between songs and information. Users can play along to the song or use it to organize performances. Use it as a guest (saved in your browser) or create an account to keep everything in MongoDB and open it on any device.
 
 ## Run locally
 
@@ -21,9 +21,6 @@ Open [http://localhost:4173](http://localhost:4173). Don't use `python3 -m http.
 | `MONGODB_DB` | Optional database name (default `setlist-studio`) |
 | `MAX_AUDIO_MB` | Optional audio upload limit (default 4, which is also Vercel's request-size ceiling) |
 
-## Deploy on Vercel
-
-Import the repository, choose **Other** as the framework preset, leave the build command blank, and add `MONGODB_URI` and `SESSION_SECRET` under Project Settings → Environment Variables. In Atlas, allow `0.0.0.0/0` under Network Access, because Vercel's IP addresses change.
 
 ## How accounts work
 
@@ -39,5 +36,6 @@ Import the repository, choose **Other** as the framework preset, leave the build
 - Click a song's title to open **Play set** on that song. **Next page** and **Next song** carry on through the rest of the set.
 - Reorder with the up and down controls; edit, remove, search, or copy lyrics and chords.
 - **Play set** starts stage mode at song one. Space, Enter, and the arrow keys work hands-free.
+- This is the intended use for the app. When playing live or practicing, use **Play set** to play along to the songs with active information.
 - In **Edit song**, attach an audio file for stage mode. Signed in, it is stored with your account (up to 4 MB). As a guest, it only lasts for the current session.
 - Rename the set by clicking its title. **Print** gives a paper copy and **Reset demo** restores the sample set.
