@@ -1,35 +1,43 @@
 # Setlist Studio
 
-A small, stage-friendly setlist app for keeping song order, lyrics, chord charts, BPM, keys, and song structure together. It is a static site with no build step or account needed. Changes are saved in the browser's local storage on the device where you edit them.
+A stage-friendly setlist app for keeping song order, lyrics, chord charts, BPM, keys, song structure, and playback audio together. Use it as a guest (saved in your browser) or create an account to keep everything in MongoDB and open it on any device.
 
 ## Run locally
 
-The Gemini Music Coach needs the local Node server so it can securely call the server-side API. Open a terminal in this folder and run:
+You need Node 18+ and a MongoDB database (a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster works). In Atlas, create a database user and, under **Network Access**, allow your IP address.
 
 ```sh
+npm install
+cp .env.example .env.local      # then fill in MONGODB_URI and SESSION_SECRET
 npm run dev
 ```
 
-Then visit [http://localhost:4173](http://localhost:4173).
+Open [http://localhost:4173](http://localhost:4173). Don't use `python3 -m http.server`: it can't run the account API.
 
-If port 4173 is already in use, stop the earlier static server first. `python3 -m http.server` can display the app but cannot run the Gemini endpoint, so Music Coach requests will fail there.
+| Variable | Purpose |
+| --- | --- |
+| `MONGODB_URI` | Atlas connection string |
+| `SESSION_SECRET` | Random 32+ character string that signs login cookies. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `MONGODB_DB` | Optional database name (default `setlist-studio`) |
+| `MAX_AUDIO_MB` | Optional audio upload limit (default 4, which is also Vercel's request-size ceiling) |
 
-## Deploy a demo on Vercel
+## Deploy on Vercel
 
-For a Git based demo, commit this folder to a Git repository, import that repository into Vercel, and choose **Other** as the framework preset. Leave the build command blank; this plain HTML/CSS/JavaScript site does not need a build step. You can also deploy from this folder with the Vercel CLI:
+Import the repository, choose **Other** as the framework preset, leave the build command blank, and add `MONGODB_URI` and `SESSION_SECRET` under Project Settings → Environment Variables. In Atlas, allow `0.0.0.0/0` under Network Access, because Vercel's IP addresses change.
 
-```sh
-npx vercel
-```
+## How accounts work
+
+- `users` collection: email (unique), name, scrypt-hashed password.
+- `setlists` collection: one document per user holding the set name and every song with all its details.
+- `audio.files` / `audio.chunks` (GridFS): audio files, each tied to one user and one song.
+- Login uses a signed, HTTP-only cookie that lasts 30 days. Every API call checks that the data belongs to the signed-in user.
+- Guests keep working exactly as before. Creating an account moves the current set into it.
 
 ## Using the app
 
 - Add songs with the title, key, BPM, length, format, lyrics, and chord chart fields.
-- Reorder a set with the up and down controls on each song.
-- Edit or remove songs, search the list, or copy lyrics and chords.
-- Use **Play set** for full-screen stage mode. It starts at song one and keeps the lyric section and its chord section together. **Next page** advances through a song, then becomes **Next song** at the end; Space, Enter, and the arrow keys also work hands-free from a music stand.
-- In **Edit song**, choose an audio file to make a playback button appear for that song in stage mode. Audio stays on the device and is available for the current browser session; reattach it after a page reload.
-- Open **Music coach** to ask Gemini about time signature, BPM, key, improvisation scales, chord targets, or performance dynamics. On Vercel, add `GEMINI_API_KEY` in the project’s Environment Variables using the same value kept in your local `.env` file. The key is sent only from the server endpoint and never to the browser.
-- Rename the set by clicking its title. Use **Print** for a paper copy and **Reset demo** to restore the sample set.
-- The sample lyrics are original demo text. Your browser's saved setlist stays on that device and is not synced to Vercel or shared between devices.
-# Setlist-Studio
+- Click a song's title to open **Play set** on that song. **Next page** and **Next song** carry on through the rest of the set.
+- Reorder with the up and down controls; edit, remove, search, or copy lyrics and chords.
+- **Play set** starts stage mode at song one. Space, Enter, and the arrow keys work hands-free.
+- In **Edit song**, attach an audio file for stage mode. Signed in, it is stored with your account (up to 4 MB). As a guest, it only lasts for the current session.
+- Rename the set by clicking its title. **Print** gives a paper copy and **Reset demo** restores the sample set.

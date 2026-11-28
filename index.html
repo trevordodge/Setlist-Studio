@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="account.css" />
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -23,7 +24,14 @@
           <span class="save-indicator"><span class="save-dot"></span><span id="save-status">Saved on this device</span></span>
           <button class="button button-stage" id="play-set" type="button" title="Play through the set in stage mode"><span class="play-triangle" aria-hidden="true">▶</span><span>Play set</span></button>
           <button class="button button-quiet" id="print-set" type="button" title="Print this setlist"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7V3h10v4M5 14H3V8h14v6h-2M5 11h10v6H5z" /></svg><span>Print</span></button>
-          <button class="avatar" type="button" aria-label="Band profile">N</button>
+          <div class="account-wrap">
+            <button class="button button-quiet button-account" id="sign-in-button" type="button" title="Sign in or create an account"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2" /><path d="M3.8 16.5c.7-3 3.2-4.6 6.2-4.6s5.5 1.6 6.2 4.6" /></svg><span>Sign in</span></button>
+            <button class="avatar" id="account-avatar" type="button" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" hidden></button>
+            <div class="account-menu" id="account-menu" hidden>
+              <div class="account-menu-id"><strong id="account-name"></strong><span id="account-email"></span></div>
+              <button class="account-menu-item" id="sign-out" type="button">Sign out</button>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -74,8 +82,23 @@
           <label class="field field-wide"><span>Lyrics</span><textarea id="song-lyrics" name="lyrics" rows="6" placeholder="Add lyrics or stage notes..." spellcheck="false"></textarea></label>
           <label class="field field-wide"><span>Chord chart</span><textarea id="song-chords" name="chords" rows="5" placeholder="Verse:  D   A   Bm   G&#10;Chorus: G   D   A   A" spellcheck="false"></textarea></label>
           <label class="field field-wide audio-field"><span>Playback audio <em>Optional · MP3, WAV, M4A, or another browser-supported audio file</em></span><input id="song-audio" name="audio" type="file" accept="audio/*" /><small id="audio-file-status">Choose a file to make it available in stage mode.</small></label>
+          <div class="field field-wide" id="audio-remove-row" hidden><button class="link-button" id="remove-audio" type="button">Remove current audio</button></div>
         </div>
         <div class="dialog-actions"><button class="button button-quiet cancel-dialog" type="button">Cancel</button><button class="button button-primary" type="submit" id="save-song">Add to set <span aria-hidden="true">↗</span></button></div>
+      </form>
+    </dialog>
+    <dialog id="auth-dialog" class="song-dialog auth-dialog">
+      <form id="auth-form" method="dialog">
+        <div class="dialog-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> YOUR ACCOUNT</p><h2 id="auth-title">Sign in</h2></div><button class="icon-button close-auth" type="button" aria-label="Close">×</button></div>
+        <p class="auth-intro" id="auth-intro"></p>
+        <div class="auth-fields">
+          <label class="field" id="auth-name-field" hidden><span>Name</span><input id="auth-name" maxlength="60" autocomplete="name" placeholder="Your name or band name" /></label>
+          <label class="field"><span>Email <b>*</b></span><input id="auth-email" type="email" required autocomplete="email" placeholder="you@example.com" /></label>
+          <label class="field"><span>Password <b>*</b></span><input id="auth-password" type="password" required minlength="8" maxlength="200" autocomplete="current-password" placeholder="At least 8 characters" /></label>
+        </div>
+        <p class="auth-error" id="auth-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="button button-quiet cancel-auth" type="button">Cancel</button><button class="button button-primary" type="submit" id="auth-submit">Sign in</button></div>
+        <p class="auth-switch"><span id="auth-switch-copy"></span> <button class="link-button" id="auth-switch" type="button"></button></p>
       </form>
     </dialog>
     <section id="stage-mode" class="stage-mode" aria-label="Stage mode" hidden>
